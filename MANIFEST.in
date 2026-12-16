@@ -1,0 +1,9 @@
+include VERSION
+include README.md
+include LICENSE
+include data/server.b64
+include source/control/main.htm source/control/script.js source/control/styles.css
+include source/output/main.htm source/output/script.js source/output/styles.css
+exclude data/preferences.json
+prune data/packs
+prune data/backups
