@@ -1,0 +1,178 @@
+<!doctype html>
+<!--
+  -- PNGTubeProjector/source/control/main.htm
+  --
+  -- HTML Definition for Controller Dock
+  -- 
+  -- Copyright (c) 2026 SmbdyRttn All rights reserved.
+  -- BSD-1-Clause
+  -->
+<html lang="en">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />  
+    <title>PNGTube Projector Control Deck</title>
+    <link rel="stylesheet" href="/control/styles.css" />
+    <main>
+        <h1>Avatar Control Deck</h1>
+        <p>PNGTube Projector · Universal Sprite Player</p>
+        <!-- Preview and interactive controller settings. -->
+        <section>
+            <div class="stage" id="stage"><img id="sprite" alt="Character sprite" /></div>
+            <div class="panel">
+                <fieldset>
+                    <legend>Activity States</legend>
+                    <div id="stateButtons"></div>
+                    <label>New State Name <input id="newState" maxlength="40" placeholder="e.g. Drinking" /></label>
+                    <button id="addState">Add State</button><button id="removeState">Remove Selected State</button>
+                    <p id="activityStatus" role="status"></p>
+                    <small>
+                        F1 Chatting · F2 Gaming · F3 Eating (first three states). Import a ZIP into the selected state.
+                        Packs and settings are saved on the server.
+                    </small>
+                </fieldset>
+                <fieldset>
+                    <legend>Character Pack</legend>
+                    <p id="packInfo">No pack loaded</p>
+                    <label>Import Pack (ZIP) 
+                        <input id="packFile" type="file" accept=".zip,application/zip" />
+                    </label>
+                    <p id="packStatus" role="status"></p>
+                    <small>Supports 4, 8 or 9 named PNG sprites. Imported packs are saved on the server.</small>
+                </fieldset>
+                <fieldset>
+                    <legend>Mouth State</legend>
+                    <div id="mouths" class="button-rack">
+                        <button data-mouth="idle">Closed</button>
+                        <button data-mouth="talk_c">Slight</button>
+                        <button data-mouth="talk_b">Half</button>
+                        <button data-mouth="talk_a">Open</button>
+                    </div>
+                    <div class="vertical-spacer" gap="6px"></div>
+                    <div class="button-rack">
+                        <button id="speech" aria-pressed="false">Simulate Speech</button>
+                    </div>
+                    <label>Speech speed 
+                        <input id="speed" type="range" min="80" max="500" value="180" step="20" />
+                    </label>
+                </fieldset>
+                <fieldset>
+                    <legend>Live audio</legend>
+                    <label>Audio backend
+                        <select id="audioBackend">
+                            <option value="direct">Direct Microphone</option>
+                            <option value="obs">OBS WebSocket</option>
+                        </select>
+                    </label>
+                    <div id="obsAudio" hidden>
+                        <label>OBS Port<input id="obsPort" type="number" min="1" max="65535" value="4455" /> 
+                        </label>
+                        <label>OBS Password <input id="obsPassword" type="password" autocomplete="off" /></label>
+                        <label><input id="obsRemember" type="checkbox" /> Save Password Locally (plain text)</label>
+                        <label>OBS Audio Source
+                            <select id="obsInput">
+                                <option value="">Select source after connecting</option>
+                            </select>
+                        </label>
+                        <p id="obsStatus" role="status"></p>
+                    </div>
+                    <label>Input Device
+                        <select id="device">
+                            <option value="">System Default</option>
+                        </select>
+                    </label><button id="refreshDevices">Refresh Devices</button>
+                    <button id="mic" aria-pressed="false">Enable Microphone</button>
+                    <p id="micstatus" role="status">Microphone Off</p>
+                    <label>Input Level <meter id="level" min="-80" max="0" value="-80"></meter>
+                        <output id="db">−80 dBFS</output>
+                    </label>
+                    <label>Talk C Threshold <output id="tcv"></output><input id="tc" type="range" min="-75" max="-3" value="-48" /></label>
+                    <label>Talk B Threshold <output id="tbv"></output><input id="tb" type="range" min="-74" max="-2" value="-32" /></label>
+                    <label>Talk A Threshold <output id="tav"></output><input id="ta" type="range" min="-73" max="-1" value="-18" /></label>
+                    <label>Release Smoothing (ms) <output id="relv"></output><input id="rel" type="range" min="30" max="400" value="120" /></label>
+                    <label>Speech Response
+                        <select id="cadenceMode">
+                            <option value="cadence">Cadence + volume</option>
+                            <option value="volume">Volume only</option>
+                        </select>
+                    </label>
+                    <label>Cadence Sensitivity <input id="cadenceSense" type="range" min="1" max="10" value="6" /></label>
+                    <small>
+                        Cadence follows short-term audio peaks and dips, not recognized phonemes.    
+                    </small>
+                    <br />
+                    <label>Volume Semantics</label>
+                    <small>
+                        Below Talk C = closed. Higher volume opens the jaw. Audio stays local; no recording or
+                        playback.
+                    </small>
+                </fieldset>
+                <fieldset>
+                    <legend>Eyes and Action</legend>
+                    <button id="blink" aria-pressed="false">Toggle blink</button>
+                    <label><input type="checkbox" id="auto" checked /> Automatic blinking</label>
+                    <label>Blink minimum (seconds)
+                        <input id="blinkMin" type="number" min="0.2" max="3600" step="0.1" value="2.5" />
+                    </label>
+                    <label>Blink maximum (seconds)
+                        <input id="blinkMax" type="number" min="0.2" max="3600" step="0.1" value="5" />
+                    </label>
+                    <label>Blink duration (ms)
+                        <input id="blinkDuration" type="number" min="30" max="2000" value="150" />
+                    </label>
+                    <button id="action" disabled>No idle action</button>
+                    <label><input type="checkbox" id="autoAction" /> Automatic idle action</label>
+                    <label>Minimum interval (seconds)
+                        <input id="actionMin" type="number" min="1" max="3600" step="1" value="15" />
+                    </label>
+                    <label>Maximum interval (seconds)
+                        <input id="actionMax" type="number" min="1" max="3600" step="1" value="45" />
+                    </label>
+                    <label>Action duration (seconds)
+                        <input id="actionDuration" type="number" min="0.2" max="10" step="0.1" value="1.1" />
+                    </label>
+                    <label><input type="checkbox" id="quietAction" checked /> Wait until not speaking</label>
+                    <p id="actionStatus" role="status"></p>
+                    <button id="reset">Reset</button>
+                </fieldset>
+                <fieldset>
+                    <legend>Background</legend>
+                    <select id="bg">
+                        <option value="transparent">Transparent</option>
+                        <option value="#303744" selected>Slate</option>
+                        <option value="#ffffff">White</option>
+                        <option value="#000000">Black</option>
+                        <option value="#00ffff">Cyan</option>
+                        <option value="#ff00ff">Magenta</option>
+                        <option value="#00b140">Green Screen</option>
+                        <option value="#150DF7">Blue Screen</option>
+                    </select>
+                    <label>Custom Colour <input type="color" id="custom" value="#303744" /></label>
+                </fieldset>
+                <fieldset>
+                    <legend>Streaming</legend>
+                    <button id="openOutput">Open Separate Output</button>
+                    <p>OBS Source: <a href="/output" target="_blank">/output</a></p>
+                    <div class="button-stack">
+                        <button id="obs">Enter OBS display</button>
+                        <button id="fullscreen">Fullscreen</button>
+                        <button id="clearSettings">Restore defaults</button>
+                        <button id="endSession" type="button">End Session</button>
+                    </div>                    
+                    <small>
+                        Press O or Escape to leave clean display. Use OBS Window Capture with green screen, or Browser
+                        Source for transparency where supported.
+                    </small>
+                    <p id="saveStatus" role="status"></p>
+                </fieldset>
+                <p>Current Sprite: <output id="state"></output></p>
+                <small>
+                    Keyboard: 1–4 mouth states, S speech, B blink, A bite, R reset. M toggles live microphone. Manual
+                    mouth selection or simulated speech disables the microphone.
+                </small>
+            </div>
+        </section>
+    </main>
+    <button id="exitObs">Exit display (Esc)</button>
+    <!-- Load the application logic after the interface elements. -->
+    <script src="/control/script.js"></script>
+</html>

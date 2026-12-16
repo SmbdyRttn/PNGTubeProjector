@@ -1,0 +1,201 @@
+/*
+ * PNGTubeProjector/source/control/styles.css
+ * 
+ * Stylesheet for Controller Source of Application
+ * 
+ * Copyright (c) 2026 SmbdyRttn All rights reserved.
+ * BSD-1-Clause
+ */
+/* Global sizing and controller layout. */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101827;
+    color: #e5edf8;
+    font: 16px system-ui;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 24px;
+}
+
+h1 {
+    font-size: 26px;
+    margin: 0;
+}
+
+p {
+    color: #aab9cd;
+}
+
+section {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+    gap: 20px;
+}
+
+.stage {
+    height: min(76vh, 800px);
+    min-height: 340px;
+    display: grid;
+    place-items: center;
+    background: #303744;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    min-height: 0;
+    min-width: 0;
+}
+
+.panel {
+    background: #192437;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 20px;
+}
+
+legend {
+    font-weight: 650;
+    margin-bottom: 10px;
+}
+
+button,
+select {
+    background: #26364c;
+    color: #edf5ff;
+    border: 1px solid #53647d;
+    border-radius: 7px;
+    padding: 10px;
+    margin: 3px;
+    cursor: pointer;
+    font: inherit;
+}
+
+button[aria-pressed="true"] {
+    background: #146a92;
+    border-color: #38bdf8;
+}
+
+label {
+    display: block;
+    margin: 12px 0;
+}
+
+input[type="range"] {
+    width: 100%;
+}
+
+output {
+    color: #38bdf8;
+}
+
+small {
+    color: #aab9cd;
+}
+
+/* Responsive layout for narrow docks. */
+@media (max-width: 700px) {
+    section {
+        grid-template-columns: 1fr;
+    }
+    .stage {
+        height: 55vh;
+    }
+}
+
+/* Hide controls in the local OBS display mode. */
+body.obs {
+    background: transparent;
+}
+
+body.obs main {
+    padding: 0;
+    max-width: none;
+}
+
+body.obs main > h1,
+body.obs main > p,
+body.obs .panel {
+    display: none;
+}
+
+body.obs section {
+    display: block;
+}
+
+body.obs .stage {
+    height: 100vh;
+    min-height: 0;
+    border-radius: 0;
+}
+
+body.obs .stage img {
+    display: block;
+}
+
+body.obs #exitObs {
+    display: block;
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    opacity: 0;
+}
+
+body.obs #exitObs:hover,
+body.obs #exitObs:focus-visible {
+    opacity: 1;
+}
+
+#exitObs {
+    display: none;
+}
+
+#device {
+    width: 100%;
+    margin: 0;
+}
+
+.stage {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+
+.horizontal-spacer {
+    margin-right: 8px;
+}
+
+.vertical-spacer {
+    margin-bottom: 8px;
+}
+
+.button-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+}
+
+.button-rack {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: flex-start; 
+}
+
+#sprite { visibility: hidden; }
+#level { width: 100%; }
