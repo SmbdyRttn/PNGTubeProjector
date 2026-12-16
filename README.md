@@ -82,7 +82,7 @@ The server must remain running while the controller and output are in use.
 
 ## Release Tools
 
-For the complete command reference and development tooling guide, see [Tools and DevTools documentation](https://github.com/SmbdyRttn/PNGTubeProjector/blob/main/tools/TOOLS.md).
+For the complete command reference and development tooling guide, see [Tools and DevTools documentation](tools/TOOLS.md).
 
 Run the following commands from the directory containing the release script.
 
