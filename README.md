@@ -52,8 +52,8 @@ To install a wheel from another location:
 
 ```bash
 chmod +x pngtube.sh
-./pngtube.sh Install --wheel 0.1.7
-./pngtube.sh Run
+./pngtube.sh install --wheel 0.1.7
+./pngtube.sh run
 ```
 
 The Bash release script also creates and uses a local `.venv` virtual environment. Your Python installation must support `venv`.
@@ -82,19 +82,21 @@ The server must remain running while the controller and output are in use.
 
 ## Release Tools
 
-For the complete command reference and development tooling guide, see [Tools and DevTools documentation]().
+For the complete command reference and development tooling guide, see [Tools and DevTools documentation](https://github.com/SmbdyRttn/PNGTubeProjector/blob/main/tools/TOOLS.md).
 
 Run the following commands from the directory containing the release script.
 
 | Operation | PowerShell | Bash |
 | --- | --- | --- |
-| Install a wheel | `-Mode Install -Wheel 0.1.7` | `Install --wheel 0.1.7` |
-| Check versions | `-Mode Check` | `Check` |
-| Upgrade | `-Mode Upgrade` | `Upgrade` |
-| Upgrade from a wheel | `-Mode Upgrade -Wheel 0.1.7` | `Upgrade --wheel 0.1.7` |
-| Launch | `-Mode Run` | `Run` |
-| Launch with logging | `-Mode Run -Log server.log` | `Run --log server.log` |
-| Uninstall | `-Mode Remove` | `Remove` |
+| Install a wheel | `-Mode Install -Wheel 0.1.7` | `install --wheel 0.1.7` |
+| Check versions | `-Mode Check` | `check` |
+| Upgrade | `-Mode Upgrade` | `upgrade` |
+| Upgrade from a wheel | `-Mode Upgrade -Wheel 0.1.7` | `upgrade --wheel 0.1.7` |
+| Launch | `-Mode Run` | `run` |
+| Launch with logging | `-Mode Run -Log server.log` | `run --log server.log` |
+| Uninstall | `-Mode Remove` | `remove` |
+
+Bash commands are lowercase and also accept short or long action options (for example, `-i` or `--install`).
 
 Prefix the PowerShell arguments with `.\PNGTube-Tools.ps1`, or the Bash arguments with `./pngtube.sh`. Install without a wheel or archive, Check, and Upgrade without a wheel or archive use the configured Python package index; the package must be available there. Local wheel installation does not require a published package.
 
@@ -249,10 +251,10 @@ The development tools build and install PNGTubeProjector from the local source. 
 
 ```bash
 chmod +x pngtube-dev.sh
-./pngtube-dev.sh Setup
-./pngtube-dev.sh Install
-./pngtube-dev.sh Upgrade
-./pngtube-dev.sh Run
+./pngtube-dev.sh setup
+./pngtube-dev.sh install
+./pngtube-dev.sh upgrade
+./pngtube-dev.sh run
 ```
 
 - **Setup** builds a wheel and source distribution in the source project's `dist/` directory.
