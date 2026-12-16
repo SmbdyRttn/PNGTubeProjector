@@ -1,0 +1,3 @@
+Python and JavaScript syntax checks passed. Live OBS and browser integration not tested.
+
+Phase 2 regression update: runtime_test.py and persistence_test.py passed (2 unittest cases). Real HTTP requests on ephemeral localhost port, 36 actual sprites migrated and compared, all activity packs published and every sprite state selected, empty pack, invalid preference rejection, static routes. Chromium navigation blocked by administrator; browser ZIP import, live OBS and restart regression not verified. Fixed immutable output URLs, publication revision tracking, import storage before replacing old pack, and preference snapshot consistency. Original data retained.
