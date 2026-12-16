@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# PNGTube-Tools.sh
+# pngtube.sh
 #
 # Release installation, updates, removal and server execution.
 #
@@ -16,20 +16,20 @@ PYTHON="$VENV/bin/python"
 
 usage() {
     cat <<'HELP'
-Usage: pngtube-tools [MODE] [OPTIONS]
+Usage: pngtube.sh [COMMAND] [OPTIONS]
 
-  install    Install the released package or a local distribution.
-  check      Show the installed version and available index versions.
-  upgrade    Upgrade the installed package.
-  remove     Uninstall the package (pip prompts for confirmation).
-  run        Start the installed server (default).
+Commands (subcommand, short option, or long option):
+  install, -i, --install     Install a released package or local distribution.
+  check, -c, --check         Show installed and available index versions.
+  upgrade, -u, --upgrade     Upgrade the installed package.
+  remove, -r, --remove       Uninstall the package (pip prompts for confirmation).
+  run, -x, --run             Start the installed server (default).
 
 Options:
-  -M, --mode MODE      Select a mode.
-  -A, --archive PATH   Install a local wheel or source archive.
-  -W, --wheel VERSION  Select pngtubeprojector-VERSION-py3-none-any.whl.
-  -L, --log PATH       Write server logs to PATH (Run only).
-  -h, --help           Show this help.
+  -a, --archive PATH         Install a local wheel or source archive.
+  -w, --wheel VERSION        Select a local pngtubeprojector-VERSION-py3-none-any.whl.
+  -l, --log PATH             Write server logs to PATH (run only).
+  -h, --help                 Show this help.
 HELP
 }
 
@@ -48,7 +48,7 @@ ensure_venv() {
 }
 
 require_venv() {
-    [[ -x "$PYTHON" ]] || fail "Virtual environment not found. Run Install first: $VENV"
+    [[ -x "$PYTHON" ]] || fail "Virtual environment not found. Run install first: $VENV"
 }
 
 resolve_archive() {
@@ -67,28 +67,40 @@ archive=''
 wheel=''
 log=''
 
+select_command() {
+    [[ -z "$mode" ]] || fail "Multiple commands specified: $mode and $1"
+    mode="$1"
+}
+
 while (( $# )); do
     case "$1" in
-        -M|--mode)       (( $# >= 2 )) || fail 'Missing mode.';    mode="$2"; shift 2 ;;
-        -A|--archive) (( $# >= 2 )) || fail 'Missing archive.'; archive="$2"; shift 2 ;;
-        -W|--wheel)     (( $# >= 2 )) || fail 'Missing version.'; wheel="$2"; shift 2 ;;
-        -L|--log)         (( $# >= 2 )) || fail 'Missing log path.'; log="$2"; shift 2 ;;
-        -h|--help)          usage; exit 0 ;;
-        -*)                 fail "Unknown option: $1" ;;
-        *)                  [[ -z "$mode" ]] || fail "Unexpected argument: $1"; mode="$1"; shift ;;
+        install|-i|--install)   select_command install; shift ;;
+        check|-c|--check)       select_command check; shift ;;
+        upgrade|-u|--upgrade)   select_command upgrade; shift ;;
+        remove|-r|--remove)     select_command remove; shift ;;
+        run|-x|--run)           select_command run; shift ;;
+        -a|--archive)         (( $# >= 2 )) && [[ -n "$2" && "$2" != -* ]] || fail 'Missing archive path.'
+                              archive="$2"; shift 2 ;;
+        -w|--wheel)           (( $# >= 2 )) && [[ -n "$2" && "$2" != -* ]] || fail 'Missing wheel version.'
+                              wheel="$2"; shift 2 ;;
+        -l|--log)             (( $# >= 2 )) && [[ -n "$2" && "$2" != -* ]] || fail 'Missing log path.'
+                              log="$2"; shift 2 ;;
+        --archive=*)          archive="${1#*=}"; [[ -n "$archive" ]] || fail 'Missing archive path.'; shift ;;
+        --wheel=*)            wheel="${1#*=}"; [[ -n "$wheel" ]] || fail 'Missing wheel version.'; shift ;;
+        --log=*)              log="${1#*=}"; [[ -n "$log" ]] || fail 'Missing log path.'; shift ;;
+        -h|--help)            usage; exit 0 ;;
+        -*)                   fail "Unknown option: $1 (see --help)" ;;
+        *)                    fail "Unknown command: $1 (see --help)" ;;
     esac
 done
 
-mode="$(printf '%s' "${mode:-Run}" | tr '[:upper:]' '[:lower:]')"
-case "$mode" in
-    install|check|upgrade|remove|run) ;;
-    *) fail "Unknown mode: $mode (see --help)" ;;
-esac
+mode="${mode:-run}"
 
-[[ -z "$archive" || -z "$wheel" ]] || fail 'Specify either Archive or Wheel, not both.'
+
+[[ -z "$archive" || -z "$wheel" ]] || fail 'Specify either --archive or --wheel, not both.'
 [[ -z "$archive$wheel" || "$mode" == install || "$mode" == upgrade ]] ||
-    fail 'Archive and Wheel are only valid with Install or Upgrade.'
-[[ -z "$log" || "$mode" == run ]] || fail 'Log is only valid with Run.'
+    fail '--archive and --wheel are only valid with install or upgrade.'
+[[ -z "$log" || "$mode" == run ]] || fail '--log is only valid with run.'
 
 case "$mode" in
     install|upgrade)
