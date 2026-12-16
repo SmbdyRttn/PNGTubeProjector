@@ -94,48 +94,56 @@ chmod +x pngtube.sh pngtube-dev.sh
 Then invoke them directly:
 
 ```bash
-./pngtube.sh Run
-./pngtube-dev.sh Run
+./pngtube.sh run
+./pngtube-dev.sh run
 ```
-
-If an earlier script copy was simply renamed, its built-in usage message may still display a former filename. Invoke the actual filenames shown in this guide.
 
 Alternatively, invoke a script through Bash without changing its executable bit:
 
 ```bash
-bash ./pngtube.sh Run
+bash ./pngtube.sh run
 ```
 
 ## Command Reference
 
 ### Modes
 
-| Mode | Release tools | Development tools |
-| --- | --- | --- |
-| `Setup` | Not available | Build the local source distribution and wheel. |
-| `Install` | Install from the configured package index or a local distribution. | Build and install local source, or install a specified distribution. |
-| `Check` | Display the installed package and index version information. | Display the installed package and index version information. |
-| `Upgrade` | Upgrade the package from the index or a local distribution. | Rebuild and reinstall local source, or reinstall a specified distribution. |
-| `Remove` | Uninstall the installed Python package. | Uninstall the installed Python package. |
-| `Run` | Start the installed application server. | Start the installed application server. |
+| PowerShell mode | Bash subcommand / options | Release tools | Development tools |
+| --- | --- | --- | --- |
+| `Setup` | `setup` / `-s` / `--setup` | Not available | Build the local source distribution and wheel. |
+| `Install` | `install` / `-i` / `--install` | Install from the configured package index or a local distribution. | Build and install local source, or install a specified distribution. |
+| `Check` | `check` / `-c` / `--check` | Display the installed package and index version information. | Display the installed package and index version information. |
+| `Upgrade` | `upgrade` / `-u` / `--upgrade` | Upgrade the package from the index or a local distribution. | Rebuild and reinstall local source, or reinstall a specified distribution. |
+| `Remove` | `remove` / `-r` / `--remove` | Uninstall the installed Python package. | Uninstall the installed Python package. |
+| `Run` | `run` / `-x` / `--run` | Start the installed application server. | Start the installed application server. |
 
-Mode names are case-insensitive in both implementations.
+PowerShell mode names are case-insensitive. Bash uses case-sensitive lowercase subcommands or Unix-style short and long action options. PowerShell-style argument names are not accepted by the Bash scripts.
 
-If no mode is supplied, the release tools default to `Run`; the development tools display usage information instead.
+If no command is supplied, the release tools default to running the application. The development tools display usage information when invoked without arguments.
 
 ### Parameters
 
 | PowerShell | Bash | Description |
 | --- | --- | --- |
-| `-Mode MODE` | `MODE`, `--mode MODE`, `-Mode MODE` | Select an operation. Bash also accepts a positional mode. |
-| `-Archive PATH` | `--archive PATH`, `-Archive PATH` | Select a local distribution or, for DevTools, a source directory. |
-| `-Wheel VERSION` | `--wheel VERSION`, `-Wheel VERSION` | Select a local wheel using the specified version. |
-| `-Log PATH` | `--log PATH`, `-Log PATH` | Write server logs to a file instead of the default console logging. |
+| `-Mode MODE` | Lowercase subcommand or action option (see above) | Select one operation. |
+| `-Archive PATH` | `-a PATH`, `--archive PATH` | Select a local distribution or, for DevTools, a source directory. |
+| `-Wheel VERSION` | `-w VERSION`, `--wheel VERSION` | Select a local wheel using the specified version. |
+| `-Log PATH` | `-l PATH`, `--log PATH` | Write server logs to a file instead of the default console logging. |
 | — | `-h`, `--help` | Display Bash usage information. |
+
+Bash also accepts long option values separated by an equals sign, such as `--wheel=0.1.7`. Its action options and subcommands are interchangeable, for example:
+
+```bash
+./pngtube.sh install --wheel 0.1.7
+./pngtube.sh --install --wheel=0.1.7
+./pngtube.sh -i -w 0.1.7
+./pngtube-dev.sh -s
+```
 
 **Parameter restrictions:**
 
-- `Archive` and `Wheel` are mutually exclusive.
+- Specify only one action.
+- `Archive` and `Wheel` (Bash: `--archive` and `--wheel`) are mutually exclusive.
 - Release tools accept `Archive` and `Wheel` only with `Install` or `Upgrade`.
 - DevTools accepts `Archive` with `Setup`, `Install` and `Upgrade`. For `Setup`, it must identify a source directory containing `setup.py`.
 - DevTools accepts `Wheel` only with `Install` or `Upgrade`.
@@ -164,7 +172,7 @@ Install a downloaded wheel. The version number in these examples is illustrative
 **Bash:**
 
 ```bash
-./pngtube.sh Install --wheel 0.1.7
+./pngtube.sh install --wheel 0.1.7
 ```
 
 To install from a specific local file or a source distribution:
@@ -175,8 +183,8 @@ To install from a specific local file or a source distribution:
 ```
 
 ```bash
-./pngtube.sh Install --archive "$HOME/Downloads/pngtubeprojector-0.1.7-py3-none-any.whl"
-./pngtube.sh Install --archive ./dist/pngtubeprojector-0.1.7.tar.gz
+./pngtube.sh install --archive "$HOME/Downloads/pngtubeprojector-0.1.7-py3-none-any.whl"
+./pngtube.sh install --archive ./dist/pngtubeprojector-0.1.7.tar.gz
 ```
 
 A source distribution may require build dependencies and a package index to complete the installation. A wheel is preferable for a normal release installation.
@@ -188,7 +196,7 @@ Without a wheel or archive argument, the release tool installs the package named
 ```
 
 ```bash
-./pngtube.sh Install
+./pngtube.sh install
 ```
 
 This requires the package to be available through that index. The tools do not download packages directly from GitHub releases.
@@ -200,7 +208,7 @@ This requires the package to be available through that index. The tools do not d
 ```
 
 ```bash
-./pngtube.sh Check
+./pngtube.sh check
 ```
 
 Check displays the installed version and package metadata, then queries the configured index for available versions. It does not modify the installation or inspect all local wheels in `dist/`.
@@ -216,7 +224,7 @@ Upgrade from the configured index:
 ```
 
 ```bash
-./pngtube.sh Upgrade
+./pngtube.sh upgrade
 ```
 
 Upgrade from a local wheel using its actual version:
@@ -226,7 +234,7 @@ Upgrade from a local wheel using its actual version:
 ```
 
 ```bash
-./pngtube.sh Upgrade --wheel 0.1.7
+./pngtube.sh upgrade --wheel 0.1.7
 ```
 
 The release tools use pip's `--upgrade` option. They do not force reinstallation of an already installed wheel with the same version number. For repeated installs of same-version development builds, use DevTools.
@@ -240,7 +248,7 @@ Stop the running application and back up your data before upgrading. Run the con
 ```
 
 ```bash
-./pngtube.sh Run
+./pngtube.sh run
 ```
 
 The release script can also be started without parameters:
@@ -267,7 +275,7 @@ Run with a log file:
 ```
 
 ```bash
-./pngtube.sh Run --log ./server.log
+./pngtube.sh run --log ./server.log
 ```
 
 A relative log path is resolved from the working directory where the script is invoked, not necessarily the script directory. The parent directory of the log must already exist.
@@ -279,7 +287,7 @@ A relative log path is resolved from the working directory where the script is i
 ```
 
 ```bash
-./pngtube.sh Remove
+./pngtube.sh remove
 ```
 
 Remove invokes pip's uninstall operation and prompts for confirmation. It does not delete the virtual environment itself or intentionally purge user-generated preferences and sprite packs. Back up personal data first; do not rely on package uninstallation as a backup mechanism.
@@ -295,7 +303,7 @@ Build the source distribution and wheel:
 ```
 
 ```bash
-./pngtube-dev.sh Setup
+./pngtube-dev.sh setup
 ```
 
 Select a different source directory:
@@ -305,7 +313,7 @@ Select a different source directory:
 ```
 
 ```bash
-./pngtube-dev.sh Setup --archive "$HOME/projects/PNGTubeProjector"
+./pngtube-dev.sh setup --archive "$HOME/projects/PNGTubeProjector"
 ```
 
 Setup builds the source using its existing setuptools configuration, equivalent to invoking the `setup.py` build, source-distribution and wheel commands. It uses a fresh temporary build directory and expects one new wheel and one new `.tar.gz` source distribution. Successful distributions are copied into the selected source directory's `dist/` subdirectory. Temporary build files are removed afterward.
@@ -323,7 +331,7 @@ Build and install the current local source:
 ```
 
 ```bash
-./pngtube-dev.sh Install
+./pngtube-dev.sh install
 ```
 
 This performs a fresh distribution build and installs the resulting wheel. It is not an editable installation: subsequent source modifications do not automatically appear in the installed application.
@@ -336,8 +344,8 @@ Install from another source directory or an existing wheel:
 ```
 
 ```bash
-./pngtube-dev.sh Install --archive "$HOME/projects/PNGTubeProjector"
-./pngtube-dev.sh Install --wheel 0.1.7
+./pngtube-dev.sh install --archive "$HOME/projects/PNGTubeProjector"
+./pngtube-dev.sh install --wheel 0.1.7
 ```
 
 When a local distribution is selected, DevTools installs that distribution without first rebuilding a checkout.
@@ -351,7 +359,7 @@ After modifying the application source, rebuild and reinstall it:
 ```
 
 ```bash
-./pngtube-dev.sh Upgrade
+./pngtube-dev.sh upgrade
 ```
 
 DevTools uses pip's `--force-reinstall` option for Install and Upgrade. This is intentional: a development build can contain changes without having a new version number.
@@ -365,7 +373,7 @@ Unlike the release tools, DevTools defaults to the local source tree rather than
 ```
 
 ```bash
-./pngtube-dev.sh Check
+./pngtube-dev.sh check
 ```
 
 As with the release tools, Check reports installed-package metadata and package-index version information. It does not compare the local source tree with the installed wheel.
@@ -378,8 +386,8 @@ As with the release tools, Check reports installed-package metadata and package-
 ```
 
 ```bash
-./pngtube-dev.sh Run
-./pngtube-dev.sh Run --log ./development.log
+./pngtube-dev.sh run
+./pngtube-dev.sh run --log ./development.log
 ```
 
 Run launches the installed package, not the source checkout. Use Install or Upgrade before Run to test modifications.
@@ -391,7 +399,7 @@ Run launches the installed package, not the source checkout. Use Install or Upgr
 ```
 
 ```bash
-./pngtube-dev.sh Remove
+./pngtube-dev.sh remove
 ```
 
 Remove uninstalls the development environment's application package through pip. It does not delete the source checkout, built distributions or entire virtual environment.
@@ -498,8 +506,8 @@ alias pngtube-dev='"$HOME/PNGTubeProjector-dev/pngtube-dev.sh"'
 After reloading the profile, use:
 
 ```bash
-pngtube Run
-pngtube-dev Upgrade
+pngtube run
+pngtube-dev upgrade
 ```
 
 Aliases are optional; the scripts work directly without modifying your profile.
@@ -524,7 +532,7 @@ The scripts stop when a command fails rather than continuing an installation or 
 
 ## Verification Status
 
-The Bash release and development implementations were tested on Linux against the validated 0.1.7 wheel and a local package repository. Tests covered environment creation, wheel installation, fresh builds, package upgrades, same-version development reinstalls, server startup and shutdown, logging, preference retention, removal, paths containing spaces and invalid arguments.
+The Bash release and development workflows were tested on Linux against the validated 0.1.7 wheel and a local package repository. Tests covered environment creation, wheel installation, fresh builds, package upgrades, same-version development reinstalls, server startup and shutdown, logging, preference retention, removal, paths containing spaces and invalid arguments.
 
 The Windows wheel installation and application runtime were verified by the developer. The corrected PowerShell helper scripts were statically reviewed; complete execution testing on Windows remains outstanding. Live package-index operations and macOS script execution have not been verified.
 
