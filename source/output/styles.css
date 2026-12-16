@@ -1,0 +1,26 @@
+/*
+ * PNGTubeProjector/source/output/styles.py
+ *
+ * Stylesheet for Controller Source of Application
+ * 
+ * Copyright (c) 2026 SmbdyRttn All rights reserved.
+ * BSD-1-Clause
+ */
+/* Transparent full-window projector surface. */
+html,
+body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+}
+
+/* Fit the sprite without distortion; keep it hidden until loaded. */
+img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    visibility: hidden;
+}
