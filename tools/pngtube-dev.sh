@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# PNGTube-DevTools.sh
+# pngtube-dev.sh
 #
 # Development builds, installation, updates, removal and server execution.
 #
@@ -18,21 +18,21 @@ SOURCE="$ROOT/$PACKAGE"
 
 usage() {
     cat <<'HELP'
-Usage: PNGTube-DevTools.sh MODE [OPTIONS]
+Usage: pngtube-dev.sh COMMAND [OPTIONS]
 
-  Setup      Build the source distribution and wheel into dist/.
-  Install    Build and install the local source, or install a distribution.
-  Check      Show the installed version and available index versions.
-  Upgrade    Rebuild and reinstall the local source, or install a distribution.
-  Remove     Uninstall the package (pip prompts for confirmation).
-  Run        Start the installed server.
+Commands (subcommand, short option, or long option):
+  setup, -s, --setup         Build the source distribution and wheel into dist/.
+  install, -i, --install     Build and install local source, or install a distribution.
+  check, -c, --check         Show installed and available index versions.
+  upgrade, -u, --upgrade     Rebuild and reinstall local source or a distribution.
+  remove, -r, --remove       Uninstall the package (pip prompts for confirmation).
+  run, -x, --run             Start the installed server.
 
 Options:
-  -Mode, --mode MODE       Select a mode.
-  -Archive, --archive PATH Select a source directory or local distribution.
-  -Wheel, --wheel VERSION  Select pngtubeprojector-VERSION-py3-none-any.whl.
-  -Log, --log PATH         Write server logs to PATH (Run only).
-  -h, --help               Show this help.
+  -a, --archive PATH         Select a source directory or local distribution.
+  -w, --wheel VERSION        Select a local pngtubeprojector-VERSION-py3-none-any.whl.
+  -l, --log PATH             Write server logs to PATH (run only).
+  -h, --help                 Show this help.
 
 The default source is PNGTubeProjector/ beside this script, or the
 script's own directory if it contains setup.py.
@@ -54,7 +54,7 @@ ensure_venv() {
 }
 
 require_venv() {
-    [[ -x "$PYTHON" ]] || fail "Virtual environment not found. Run Install first: $VENV"
+    [[ -x "$PYTHON" ]] || fail "Virtual environment not found. Run install first: $VENV"
 }
 
 resolve_target() {
@@ -107,31 +107,45 @@ archive=''
 wheel=''
 log=''
 
+select_command() {
+    [[ -z "$mode" ]] || fail "Multiple commands specified: $mode and $1"
+    mode="$1"
+}
+
+(( $# > 0 )) || { usage; exit 0; }
+
 while (( $# )); do
     case "$1" in
-        -Mode|--mode)       (( $# >= 2 )) || fail 'Missing mode.';    mode="$2"; shift 2 ;;
-        -Archive|--archive) (( $# >= 2 )) || fail 'Missing archive.'; archive="$2"; shift 2 ;;
-        -Wheel|--wheel)     (( $# >= 2 )) || fail 'Missing version.'; wheel="$2"; shift 2 ;;
-        -Log|--log)         (( $# >= 2 )) || fail 'Missing log path.'; log="$2"; shift 2 ;;
-        -h|--help)          usage; exit 0 ;;
-        -*)                 fail "Unknown option: $1" ;;
-        *)                  [[ -z "$mode" ]] || fail "Unexpected argument: $1"; mode="$1"; shift ;;
+        setup|-s|--setup)       select_command setup; shift ;;
+        install|-i|--install)   select_command install; shift ;;
+        check|-c|--check)       select_command check; shift ;;
+        upgrade|-u|--upgrade)   select_command upgrade; shift ;;
+        remove|-r|--remove)     select_command remove; shift ;;
+        run|-x|--run)           select_command run; shift ;;
+        -a|--archive)         (( $# >= 2 )) && [[ -n "$2" && "$2" != -* ]] || fail 'Missing archive path.'
+                              archive="$2"; shift 2 ;;
+        -w|--wheel)           (( $# >= 2 )) && [[ -n "$2" && "$2" != -* ]] || fail 'Missing wheel version.'
+                              wheel="$2"; shift 2 ;;
+        -l|--log)             (( $# >= 2 )) && [[ -n "$2" && "$2" != -* ]] || fail 'Missing log path.'
+                              log="$2"; shift 2 ;;
+        --archive=*)          archive="${1#*=}"; [[ -n "$archive" ]] || fail 'Missing archive path.'; shift ;;
+        --wheel=*)            wheel="${1#*=}"; [[ -n "$wheel" ]] || fail 'Missing wheel version.'; shift ;;
+        --log=*)              log="${1#*=}"; [[ -n "$log" ]] || fail 'Missing log path.'; shift ;;
+        -h|--help)            usage; exit 0 ;;
+        -*)                   fail "Unknown option: $1 (see --help)" ;;
+        *)                    fail "Unknown command: $1 (see --help)" ;;
     esac
 done
 
-[[ -n "$mode" ]] || { usage; exit 0; }
-mode="$(printf '%s' "$mode" | tr '[:upper:]' '[:lower:]')"
-case "$mode" in
-    setup|install|check|upgrade|remove|run) ;;
-    *) fail "Unknown mode: $mode (see --help)" ;;
-esac
+[[ -n "$mode" ]] || fail 'A command is required (see --help).'
 
-[[ -z "$archive" || -z "$wheel" ]] || fail 'Specify either Archive or Wheel, not both.'
+
+[[ -z "$archive" || -z "$wheel" ]] || fail 'Specify either --archive or --wheel, not both.'
 [[ -z "$archive" || "$mode" == setup || "$mode" == install || "$mode" == upgrade ]] ||
-    fail 'Archive is only valid with Setup, Install or Upgrade.'
+    fail '--archive is only valid with setup, install or upgrade.'
 [[ -z "$wheel" || "$mode" == install || "$mode" == upgrade ]] ||
-    fail 'Wheel is only valid with Install or Upgrade.'
-[[ -z "$log" || "$mode" == run ]] || fail 'Log is only valid with Run.'
+    fail '--wheel is only valid with install or upgrade.'
+[[ -z "$log" || "$mode" == run ]] || fail '--log is only valid with run.'
 
 case "$mode" in
     setup|install|upgrade)
@@ -176,3 +190,4 @@ case "$mode" in
         fi
         ;;
 esac
+
