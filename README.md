@@ -1,4 +1,4 @@
-# PNGTubeProjector v0.1.7 - Pre-Release
+# PNGTubeProjector
 
 PNGTubeProjector is a lightweight, locally hosted PNGTuber application designed for OBS Studio. It provides an interactive controller and a separate, transparent avatar output, allowing streamers to manage their characters from an OBS browser dock while displaying the selected character in an OBS browser source.
 
@@ -51,9 +51,9 @@ To install a wheel from another location:
 ### Linux (Bash)
 
 ```bash
-chmod +x PNGTube-Tools.sh
-./PNGTube-Tools.sh Install --wheel 0.1.7
-./PNGTube-Tools.sh Run
+chmod +x pngtube.sh
+./pngtube.sh Install --wheel 0.1.7
+./pngtube.sh Run
 ```
 
 The Bash release script also creates and uses a local `.venv` virtual environment. Your Python installation must support `venv`.
@@ -82,6 +82,8 @@ The server must remain running while the controller and output are in use.
 
 ## Release Tools
 
+For the complete command reference and development tooling guide, see [Tools and DevTools documentation]().
+
 Run the following commands from the directory containing the release script.
 
 | Operation | PowerShell | Bash |
@@ -94,7 +96,7 @@ Run the following commands from the directory containing the release script.
 | Launch with logging | `-Mode Run -Log server.log` | `Run --log server.log` |
 | Uninstall | `-Mode Remove` | `Remove` |
 
-Prefix the PowerShell arguments with `.\PNGTube-Tools.ps1`, or the Bash arguments with `./PNGTube-Tools.sh`. Install without a wheel or archive, Check, and Upgrade without a wheel or archive use the configured Python package index; the package must be available there. Local wheel installation does not require a published package.
+Prefix the PowerShell arguments with `.\PNGTube-Tools.ps1`, or the Bash arguments with `./pngtube.sh`. Install without a wheel or archive, Check, and Upgrade without a wheel or archive use the configured Python package index; the package must be available there. Local wheel installation does not require a published package.
 
 Back up your saved data before upgrading or removing an installation. Do not delete the virtual environment if it contains preferences or sprite packs you want to retain.
 
@@ -246,11 +248,11 @@ The development tools build and install PNGTubeProjector from the local source. 
 ### Linux (Bash)
 
 ```bash
-chmod +x PNGTube-DevTools.sh
-./PNGTube-DevTools.sh Setup
-./PNGTube-DevTools.sh Install
-./PNGTube-DevTools.sh Upgrade
-./PNGTube-DevTools.sh Run
+chmod +x pngtube-dev.sh
+./pngtube-dev.sh Setup
+./pngtube-dev.sh Install
+./pngtube-dev.sh Upgrade
+./pngtube-dev.sh Run
 ```
 
 - **Setup** builds a wheel and source distribution in the source project's `dist/` directory.
@@ -299,6 +301,10 @@ python -m unittest discover -s test -p persistence_test.py
 When investigating a failure, reproduce it, establish its root cause, apply the smallest justified correction and rerun the affected regression and runtime checks before changing unrelated code.
 
 ## License
+
+Copyright (c) 2026 SmbdyRttn. All rights reserved.
+
+Licensed under the BSD 1-Clause License. See [LICENSE](LICENSE) for the applicable terms.
 
 Copyright (c) 2026 SmbdyRttn. All rights reserved.
 
