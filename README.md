@@ -1,4 +1,4 @@
-# PNGTubeProjector
+# PNGTubeProjector - ver 1.0.0
 
 PNGTubeProjector is a lightweight, locally hosted PNGTuber application designed for OBS Studio. It provides an interactive controller and a separate, transparent avatar output, allowing streamers to manage their characters from an OBS browser dock while displaying the selected character in an OBS browser source.
 
