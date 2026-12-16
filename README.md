@@ -308,7 +308,3 @@ Copyright (c) 2026 SmbdyRttn. All rights reserved.
 
 Licensed under the BSD 1-Clause License. See [LICENSE](LICENSE) for the applicable terms.
 
-Copyright (c) 2026 SmbdyRttn. All rights reserved.
-
-Licensed under the BSD 1-Clause License. See [LICENSE](LICENSE) for the applicable terms.
-
